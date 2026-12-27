@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ship Water Ballast Tank (WBT) Anode Calculator — IMO PSPC Stiffener Area, IACS UR Z8 275 J Spark Check &amp; U-Bolt vs Weld-On MTO | CathPro</title>
+  <meta name="description" content="Estimate internal stiffened steel surface area inside double-bottom, topside wing, and J-type water ballast tanks (WBT), verify IACS UR Z8 / OCIMF 275-Joule potential drop-energy limits (m·g·h <= 275 J) for aluminum vs zero-hot-work U-bolt zinc anodes (ZN23-001), and generate complete gross-weight drydock/voyage MTOs.">
+  <link rel="canonical" href="https://dongdongddd2.github.io/ship-ballast-tank-pspc-anode-calculator/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Ship Water Ballast Tank (WBT) IMO PSPC & IACS UR Z8 Anode Calculator",
+    "inLanguage": "en",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --navy: #0a1b30;
+      --navy-2: #153154;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --target-size: 28px;
+      --radius: 10px;
+    }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; overflow-wrap: break-word; }
+    :where(a, code) { overflow-wrap: anywhere; }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; }
+    p, li { text-wrap: pretty; }
+    :where(button, select, input, .btn) { min-block-size: var(--target-size); font-size: 1rem; }
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #f8fafc; padding: 1.5rem 1rem 1.7rem; border-bottom: 3px solid #38bdf8; }
+    .wrap { max-inline-size: 1280px; margin-inline: auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin-block-end: 1rem; }
+    .badge-row, .nav-links { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .chip { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.35); color: #bae6fd; }
+    .nav-links a { color: #e2e8f0; text-decoration: none; font-size: 0.85rem; padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); display: inline-flex; align-items: center; }
+    .nav-links a.wa-top { background: #16a34a; border-color: #22c55e; color: #fff; font-weight: 700; }
+    .hero h1 { font-size: clamp(1.36rem, 2.45vw, 2rem); line-height: 1.25; margin-block-end: 0.55rem; }
+    .hero p { color: #cbd5e1; max-inline-size: 980px; margin-block: 0 0.85rem; font-size: 0.95rem; }
+    .scope-banner { background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(125, 211, 252, 0.35); border-inline-start: 4px solid #38bdf8; padding: 0.75rem 0.95rem; border-radius: 8px; font-size: 0.83rem; color: #e2e8f0; }
+    .scope-banner a { color: #7dd3fc; font-weight: 600; }
+    main { padding: 1.25rem 1rem 2.5rem; }
+    .preset-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-block-end: 1.2rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem; }
+    .preset-btn { text-align: left; background: #f8fafc; border: 1.5px solid var(--line); border-radius: 8px; padding: 0.65rem 0.8rem; cursor: pointer; }
+    .preset-btn strong { display: block; font-size: 0.88rem; color: var(--ink); margin-block-end: 0.2rem; }
+    .preset-btn span { display: block; font-size: 0.77rem; color: var(--muted); }
+    .preset-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (min-width: 980px) { .grid-main { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; }
+    .card h2 { font-size: 1.08rem; margin-block-end: 0.85rem; padding-block-end: 0.5rem; border-block-end: 1px solid #e2e8f0; }
+    fieldset { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem; margin: 0 0 0.9rem; min-inline-size: 0; }
+    legend { font-size: 0.82rem; font-weight: 700; color: var(--navy-2); padding-inline: 0.35rem; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.7rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: #1e293b; }
+    .field input, .field select { inline-size: 100%; padding: 0.48rem 0.6rem; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: var(--ink); }
+    .field small { font-size: 0.74rem; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-block-end: 1rem; }
+    .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; background: #f8fafc; }
+    .kpi.gov { background: var(--green-soft); border-color: #86efac; border-inline-start: 4px solid var(--green); }
+    .kpi.warn { background: var(--amber-soft); border-color: #fcd34d; border-inline-start: 4px solid var(--amber); }
+    .kpi-lbl { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 1.36rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-block: 0.2rem; }
+    .kpi-sub { font-size: 0.78rem; color: #334155; }
+    .audit-note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.8rem 0.95rem; font-size: 0.84rem; margin-block-end: 1rem; }
+    .cta-panel { background: #f0fdf4; border: 1.5px solid #22c55e; border-radius: var(--radius); padding: 1rem; margin-block-end: 1.1rem; }
+    .cta-panel h3 { font-size: 1.02rem; color: #14532d; margin-block-end: 0.35rem; }
+    .cta-panel p { font-size: 0.86rem; color: #166534; margin-block: 0 0.75rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.6rem 1rem; border-radius: 7px; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+    .btn-wa { background: #15803d; color: #fff; flex: 1 1 250px; }
+    .btn-dark { background: var(--navy); color: #fff; flex: 1 1 190px; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #94a3b8; flex: 1 1 150px; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--line); border-radius: 8px; }
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      --label-2: "Mounting & Tank Safety";
+      --label-3: "Dimensions";
+      --label-4: "Unit Gross (kg)";
+      --label-5: "Capacity (kAh)";
+    }
+    caption { text-align: left; padding: 0.65rem 0.8rem; font-weight: 700; background: #f8fafc; border-block-end: 1px solid var(--line); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--navy); color: #fff; }
+    th, td { padding: 0.6rem 0.75rem; text-align: left; border-block-end: 1px solid #e2e8f0; }
+    tbody th { position: sticky; inset-inline-start: 0; background: #fff; font-weight: 700; }
+    tbody tr.active-tr th, tbody tr.active-tr td { background: #e0f2fe; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--line); border-radius: 8px; }
+      tbody th { position: static; background: #f1f5f9; border-radius: 8px 8px 0 0; }
+      td::before { font-weight: 700; color: var(--muted); }
+      td:nth-child(2)::before { content: var(--label-2) ": "; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; }
+    }
+    .footer-links { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between; }
+    .footer-links a { color: #0369a1; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="badge-row">
+          <span class="chip">IMO MSC.215(82) PSPC · IACS UR Z8 · 275 J Drop-Energy Check</span>
+          <span class="chip">Double-Bottom &amp; Wing WBT · U-Bolt Zero Hot-Work vs Weld-On</span>
+        </div>
+        <nav class="nav-links" aria-label="CathPro marine tank links">
+          <a href="https://dongdongddd2.github.io/">All CP Calculators</a>
+          <a href="https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html">ZN23-001 U-Bolt Zinc</a>
+          <a href="https://www.cathprocp.com/models/al16-003-hull-flush-aluminum-anode.html">AL16-003 HYAL Anode</a>
+          <a id="waTopBtn" class="wa-top" href="https://wa.me/8615978781890?text=Hello%20CathPro%2C%20please%20quote%20ship%20ballast%20tank%20U-bolt%20and%20weld-on%20anodes">WhatsApp +86 159 7878 1890</a>
+        </nav>
+      </div>
+      <h1>Ship Water Ballast Tank (WBT) Anode Calculator: Stiffener Surface Multiplier, IACS 275 J Drop-Energy Check &amp; U-Bolt MTO</h1>
+      <p>Converts ballast tank envelope dimensions (L &times; B &times; D) into true stiffened steel surface area (accounting for longitudinal bulb flats, web frames, cellular floors, and stringers), checks the <strong>IACS UR Z8 / Tanker Hazardous-Zone 275-Joule potential drop-energy ceiling</strong> (E = m &middot; g &middot; h &le; 275 J), and compares zero-hot-work U-bolt clamp zinc anodes vs drydock weld-on HYAL aluminum anodes.</p>
+      <div class="scope-banner">
+        <strong>DNV TAS0000505 Scope &amp; Complete Gross Weight Basis:</strong> DNV Type Approval Certificate <code>TAS0000505</code> (<a href="https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505" target="_blank" rel="noopener">Verify on DNV Approval Finder</a>) <strong>covers HYAL Al-Zn-In sacrificial-anode alloy material only</strong>; final anode casting geometry, U-bolt/weld-strap hardware, and shipboard installation are evaluated separately. All MTO outputs report <strong>Complete Unit Assembly Gross Weight (kg)</strong> in fumigation-free plywood export crates (&le; 1,500 kg gross/crate).
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="preset-box" aria-label="Ballast tank presets">
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-preset="tankerj" aria-pressed="true">
+          <strong>1. Aframax / VLCC J-Type Wing Ballast Tank (Adjacent to Cargo, 18 m High)</strong>
+          <span>Zero hot-work &amp; 275 J spark-safe · U-Bolt Zinc ZN23-001 (8 tanks)</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="bulkerdb" aria-pressed="false">
+          <strong>2. Kamsarmax Bulk Carrier Cellular Double-Bottom WBT (2.4 m High)</strong>
+          <span>3.1&times; stiffener multiplier · E_drop &lt; 275 J · HYAL AL16-003 (10 tanks)</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="topside" aria-pressed="false">
+          <strong>3. Bulk Carrier Topside Wing Ballast Tanks (7.5 m High)</strong>
+          <span>Compact 7.0 kg HYAL AL6-015 (&le; 3.9 m elevation) or ZHS-42</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="forepeak" aria-pressed="false">
+          <strong>4. Forepeak / Aftpeak Deep Ballast Tank (5-Year PSPC Backup)</strong>
+          <span>Heavy framing 2.9&times; · Ballast ratio 65% · ASTM B418 ZHS-42</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <form id="wbtForm" class="card" onsubmit="return false;">
+        <h2>1. Ballast Tank Geometry, Framing &amp; Tanker Safety Rules</h2>
+
+        <fieldset>
+          <legend>Tank Envelope, Stiffener Factor &amp; Ballasted Time Fraction</legend>
+          <div class="field-grid">
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="wbSku">CathPro Ballast Tank Anode Model</label>
+              <select id="wbSku">
+                <option value="ZN23-001" selected>ZN23-001 — U-Bolt Clamp Zinc Anode (24.5 kg gross · Zero Hot-Work · Spark-Exempt)</option>
+                <option value="ZHS-42">ZHS-42 — Weld/Bolt Marine Zinc Block (19.72 kg gross · Spark-Exempt)</option>
+                <option value="AL16-003">AL16-003 — Weld-On HYAL Aluminum (17.8 kg gross · Max 1.57 m drop in Tankers)</option>
+                <option value="AL6-015">AL6-015 — Compact Weld-On HYAL Aluminum (7.0 kg gross · Max 4.00 m drop in Tankers)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wbTanks">Identical WBT Compartments</label>
+              <input id="wbTanks" type="number" min="1" max="30" step="1" value="8">
+            </div>
+            <div class="field">
+              <label for="wbL">Tank Length L (m)</label>
+              <input id="wbL" type="number" min="3" max="80" step="0.5" value="28">
+            </div>
+            <div class="field">
+              <label for="wbB">Mean Tank Breadth B (m)</label>
+              <input id="wbB" type="number" min="1.5" max="40" step="0.5" value="5.5">
+            </div>
+            <div class="field">
+              <label for="wbD">Tank Depth / Height D (m)</label>
+              <input id="wbD" type="number" min="1.2" max="32" step="0.2" value="18.0">
+            </div>
+            <div class="field">
+              <label for="wbMult">Internal Stiffener Multiplier k_stiff</label>
+              <input id="wbMult" type="number" min="1.5" max="4.0" step="0.1" value="2.8">
+              <small>Topside ~2.5 · Wing J-tank ~2.8 · Cellular DB ~3.1</small>
+            </div>
+            <div class="field">
+              <label for="wbHdrop">Max Anode Install Elevation h (m)</label>
+              <input id="wbHdrop" type="number" min="0.5" max="30" step="0.2" value="12.0">
+              <small>Height above tank bottom / stringer deck</small>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>IMO PSPC Coating Breakdown, Ballast Ratio &amp; Hazard Zone</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="wbHaz">Vessel / Tank Hazard Classification</label>
+              <select id="wbHaz">
+                <option value="TANKER_ADJ" selected>Oil/Chemical Tanker WBT Adjacent to Cargo (275 J Rule Active)</option>
+                <option value="NON_HAZ">Bulk Carrier / Container / Non-Hazardous WBT</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wbRatio">Ballasted Time Ratio f_ballast (%)</label>
+              <input id="wbRatio" type="number" min="20" max="100" step="5" value="55">
+              <small>Laden vs ballast voyage fraction (45-70%)</small>
+            </div>
+            <div class="field">
+              <label for="wbFc">Mean PSPC Coating Breakdown (%)</label>
+              <input id="wbFc" type="number" min="1" max="50" step="0.5" value="6.0">
+              <small>PSPC Good: 3-5% · Fair/Aged WBT: 10-25%</small>
+            </div>
+            <div class="field">
+              <label for="wbLife">Target Protection Life (Years)</label>
+              <input id="wbLife" type="number" min="2.5" max="15" step="0.5" value="5.0">
+            </div>
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="wbPort">Shipyard / Port Delivery</label>
+              <select id="wbPort">
+                <option value="CIF Singapore / Batam / Johor Drydocks" selected>CIF Singapore / Batam / Johor Drydocks</option>
+                <option value="Direct Delivery to Chinese Repair Shipyard (Zhoushan / Nantong / Yantai / Guangzhou)">Direct Delivery to Chinese Repair Shipyard</option>
+                <option value="CIF Tuzla / Piraeus / Rotterdam / Dubai Drydocks">CIF Europe / Mediterranean / Dubai Drydocks</option>
+                <option value="FOB Qingdao Port, China">FOB Qingdao Port, China</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="card" aria-labelledby="wbResH">
+        <h2 id="wbResH">2. Stiffened Wetted Area, 275 J Spark Check &amp; Fleet WBT MTO</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi gov">
+            <div class="kpi-lbl">Total WBT Anodes</div>
+            <div class="kpi-val" id="wk1V">—</div>
+            <div class="kpi-sub" id="wk1S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Total Shipment Gross</div>
+            <div class="kpi-val" id="wk2V">—</div>
+            <div class="kpi-sub" id="wk2S">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Stiffened Steel Area</div>
+            <div class="kpi-val" id="wk3V">—</div>
+            <div class="kpi-sub" id="wk3S">—</div>
+          </div>
+          <div class="kpi gov" id="wk4Box">
+            <div class="kpi-lbl">IACS 275 J Drop Energy</div>
+            <div class="kpi-val" id="wk4V">—</div>
+            <div class="kpi-sub" id="wk4S">—</div>
+          </div>
+        </div>
+
+        <div class="audit-note" id="wbAudit"></div>
+
+        <div class="cta-panel">
+          <h3>3. Request Direct Foundry Ballast Tank Anode Quote (1-Click WhatsApp)</h3>
+          <p id="wbCtaTxt"></p>
+          <div class="btn-row">
+            <a id="wbWaBtn" class="btn btn-wa" href="https://wa.me/8615978781890?text=Hello" target="_blank" rel="noopener">WhatsApp Factory Quote (+86 159 7878 1890)</a>
+            <a id="wbSpecBtn" class="btn btn-dark" href="https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html" target="_blank" rel="noopener">Official Ballast Anode Spec</a>
+            <button type="button" id="wbCsvBtn" class="btn btn-outline">Export WBT MTO (.CSV)</button>
+            <a id="wbMailBtn" class="btn btn-outline" href="mailto:sales@cathprocp.com">Email Technical Desk</a>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="wbCap" class="table-wrapper">
+          <table>
+            <caption id="wbCap">4. CathPro Water Ballast Tank Anodes — U-Bolt Clamp Zinc vs Weld-On HYAL (Complete Unit Gross Weight)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model SKU</th>
+                <th scope="col">Mounting &amp; Tank Safety</th>
+                <th scope="col">Nominal Dimensions</th>
+                <th scope="col">Unit Gross</th>
+                <th scope="col">Capacity</th>
+              </tr>
+            </thead>
+            <tbody id="wbBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-links">
+      <div>CathPro (Jiaozuo Huayu Magnesium Co., Ltd.) · Direct Marine Hull &amp; Water Ballast Tank Anode Foundry</div>
+      <div>
+        <a href="https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html">ZN23-001 U-Bolt Ballast Zinc</a> ·
+        <a href="https://www.cathprocp.com/models/al16-003-hull-flush-aluminum-anode.html">AL16-003 HYAL Anode</a> ·
+        <a href="https://www.cathprocp.com/solutions/drydock-emergency-hull-anode-ready-molds-stock.html">Emergency Drydock Stock</a> ·
+        <a href="https://www.cathprocp.com/zinc-sacrificial-anodes.html">Marine Zinc Anodes</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const MODELS = [{"sku": "ZN23-001", "alloy": "ZINC", "mount": "U-Bolt / Clamp-On (Zero Hot-Work)", "name": "ASTM B418 Type I / MIL-DTL-18001L Ballast Tank U-Bolt Zinc Anode (Voyage & Hazardous-Zone Safe)", "role": "Manufacturer (Direct Foundry)", "dims": "800 × 110 × 55 mm (U-bolt brackets)", "gross_kg": 24.5, "kah": 18.0, "L_m": 0.8, "r_m": 0.056, "dv": 0.2, "max_energy_j": 9999, "url": "https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html"}, {"sku": "ZHS-42", "alloy": "ZINC", "mount": "Weld-On / Bolt-On", "name": "ASTM B418 Type I / MIL-DTL-18001L Heavy Zinc Block Anode (Double-Bottom & Forepeak WBT)", "role": "Manufacturer (Direct Foundry)", "dims": "305 × 152 × 64 mm", "gross_kg": 19.72, "kah": 14.51, "L_m": 0.305, "r_m": 0.062, "dv": 0.2, "max_energy_j": 9999, "url": "https://www.cathprocp.com/zinc-sacrificial-anodes.html"}, {"sku": "AL16-003", "alloy": "ALUMINUM", "mount": "Weld-On Steel Straps (Drydock)", "name": "Cadmium-Free HYAL Aluminum Flush Tank & Hull Anode (IMPA 67 / IMO IHM — Verify <=275 J Drop Height in Tankers)", "role": "Manufacturer (Direct Foundry)", "dims": "800 × 140 × 65 mm (weld straps)", "gross_kg": 17.8, "kah": 32.0, "L_m": 0.8, "r_m": 0.068, "dv": 0.25, "max_energy_j": 275, "url": "https://www.cathprocp.com/models/al16-003-hull-flush-aluminum-anode.html"}, {"sku": "AL6-015", "alloy": "ALUMINUM", "mount": "Weld-On Steel Straps (Drydock)", "name": "Compact HYAL Aluminum Anode (Allows Higher Elevation Under IACS 275 J Impact Limit: up to 3.9 m)", "role": "Manufacturer (Direct Foundry)", "dims": "500 × 125 × 50 mm (600×40×6 strap)", "gross_kg": 7.0, "kah": 12.4, "L_m": 0.5, "r_m": 0.052, "dv": 0.25, "max_energy_j": 275, "url": "https://www.cathprocp.com/models/al6-015-weld-on-hull-aluminum-anode.html"}];
+    const PRESETS = {
+      tankerj:  { sku: "ZN23-001", tanks: 8,  L: 28, B: 5.5, D: 18.0, mult: 2.8, hDrop: 12.0, haz: "TANKER_ADJ", ratio: 55, fc: 6.0,  life: 5.0 },
+      bulkerdb: { sku: "AL16-003", tanks: 10, L: 24, B: 14.0,D: 2.4,  mult: 3.1, hDrop: 1.5,  haz: "NON_HAZ",    ratio: 50, fc: 8.0,  life: 5.0 },
+      topside:  { sku: "AL6-015",  tanks: 10, L: 24, B: 4.8, D: 7.5,  mult: 2.6, hDrop: 3.5,  haz: "NON_HAZ",    ratio: 50, fc: 8.0,  life: 5.0 },
+      forepeak: { sku: "ZHS-42",   tanks: 2,  L: 14, B: 11.0,D: 13.0, mult: 2.9, hDrop: 9.0,  haz: "TANKER_ADJ", ratio: 65, fc: 10.0, life: 5.0 }
+    };
+
+    let lastWb = null;
+
+    function recalcWb() {
+      const sku = document.getElementById("wbSku").value;
+      const nT = Math.max(1, Math.round(Number(document.getElementById("wbTanks").value) || 1));
+      const L = Math.max(2, Number(document.getElementById("wbL").value) || 20);
+      const B = Math.max(1, Number(document.getElementById("wbB").value) || 5);
+      const D = Math.max(1, Number(document.getElementById("wbD").value) || 10);
+      const mult = Math.max(1.2, Number(document.getElementById("wbMult").value) || 2.8);
+      const hDrop = Math.max(0.5, Number(document.getElementById("wbHdrop").value) || 5.0);
+      const haz = document.getElementById("wbHaz").value;
+      const fBal = Math.min(1, Math.max(0.15, (Number(document.getElementById("wbRatio").value) || 55) / 100));
+      const fc = Math.min(1, Math.max(0.01, (Number(document.getElementById("wbFc").value) || 6) / 100));
+      const yr = Math.max(1, Number(document.getElementById("wbLife").value) || 5);
+      const port = document.getElementById("wbPort").value;
+
+      const m = MODELS.find(x => x.sku === sku) || MODELS[0];
+      // Planar boundary box area (excluding upper deckhead air pocket ~8%, multiplied by framing factor)
+      const boxArea = 2 * (L * B + L * D + B * D);
+      const areaPerTank = boxArea * mult * 0.92;
+      const areaTotal = areaPerTank * nT;
+
+      // DNV-RP-B401 / IACS UR Z8 WBT bare steel current density ~ 100 mA/m2 during immersion
+      const jBare = 100; // mA/m2 when immersed
+      const iImmersedTank = (areaPerTank * fc * jBare) / 1000;
+      const iTimeAvgTank = iImmersedTank * fBal;
+      const qKahTank = iTimeAvgTank * yr * 8.766;
+      const nFaradayTank = Math.ceil(qKahTank / (m.kah * 0.85));
+
+      // Dwight resistance during flooded ballast leg (seawater rho = 25 Ohm-cm = 0.25 Ohm-m)
+      const rDw = (0.25 / (2 * Math.PI * m.L_m)) * (Math.log((4 * m.L_m) / m.r_m) - 1);
+      const iUnit = m.dv / Math.max(0.02, rDw);
+      const nDwTank = Math.ceil((iImmersedTank * 1.25) / iUnit);
+      const nPerTank = Math.max(4, nFaradayTank, nDwTank);
+      const nTotal = nPerTank * nT;
+      const totGross = nTotal * m.gross_kg;
+      const crates = Math.max(1, Math.ceil(totGross / 1500));
+
+      // Potential drop energy E = m_gross * 9.81 * h_drop
+      const eDropJ = m.gross_kg * 9.81 * hDrop;
+      const maxH275 = 275 / (m.gross_kg * 9.81);
+      const sparkWarn = haz === "TANKER_ADJ" && m.alloy === "ALUMINUM" && eDropJ > 275;
+
+      document.getElementById("wk1V").textContent = `${nTotal.toLocaleString("en-US")} pcs`;
+      document.getElementById("wk1S").textContent = `${nT} tanks × ${nPerTank} pcs (${nDwTank > nFaradayTank ? 'Immersed polarization governs' : 'Faraday charge governs'})`;
+      document.getElementById("wk2V").textContent = `${totGross.toLocaleString("en-US", {maximumFractionDigits: 1})} kg`;
+      document.getElementById("wk2S").textContent = `Unit: ${m.gross_kg} kg gross · ${crates} crates (<=1,500 kg)`;
+      document.getElementById("wk3V").textContent = `${Math.round(areaPerTank).toLocaleString("en-US")} m²`;
+      document.getElementById("wk3S").textContent = `Per tank (${Math.round(areaTotal).toLocaleString("en-US")} m² total · ${mult}× framing)`;
+
+      document.getElementById("wk4Box").className = sparkWarn ? "kpi warn" : "kpi gov";
+      document.getElementById("wk4V").textContent = m.alloy === "ZINC" ? "Exempt (Zn)" : `${Math.round(eDropJ)} J`;
+      document.getElementById("wk4S").textContent = m.alloy === "ZINC"
+        ? `ASTM B418 Zinc (${m.mount})`
+        : (sparkWarn ? `EXCEEDS 275 J at h=${hDrop}m (max ${maxH275.toFixed(1)}m or switch to ZN23-001)` : `PASS (<= 275 J at h=${hDrop}m; max ${maxH275.toFixed(1)}m)`);
+
+      document.getElementById("wbAudit").innerHTML =
+        `<strong>WBT Engineering &amp; Safety Audit (IMO PSPC / IACS UR Z8):</strong> Each tank (${L}×${B}×${D} m, ${mult}× framing) presents <strong>${Math.round(areaPerTank)} m²</strong> stiffened steel, ` +
+        `demanding ${iImmersedTank.toFixed(1)} A while ballasted (${(fBal*100).toFixed(0)}% voyage time &rarr; ${qKahTank.toFixed(1)} kAh/tank over ${yr} yr). ` +
+        (sparkWarn
+          ? `<strong style="color:#b45309">Safety Notice:</strong> In oil/chemical tanker WBTs adjacent to cargo zones, aluminum drop energy (${Math.round(eDropJ)} J) exceeds 275 J above ${maxH275.toFixed(1)} m — install below ${maxH275.toFixed(1)} m stringers or select spark-exempt <strong>ZN23-001 U-Bolt Zinc</strong>.`
+          : `Selected <strong>${m.sku}</strong> (${m.mount}) satisfies all tank safety &amp; polarization requirements.`);
+
+      document.getElementById("wbBody").innerHTML = MODELS.map(x => `
+        <tr class="${x.sku === m.sku ? 'active-tr' : ''}">
+          <th scope="row"><a href="${x.url}" target="_blank" rel="noopener">${x.sku}</a></th>
+          <td><strong>${x.role} · ${x.mount}</strong><br><span style="color:#475569;font-size:0.79rem">${x.name}</span></td>
+          <td>${x.dims}</td>
+          <td><strong>${x.gross_kg.toFixed(2)} kg</strong></td>
+          <td>${x.kah.toFixed(2)} kAh</td>
+        </tr>
+      `).join("");
+
+      const msg = `Hello CathPro, please quote Water Ballast Tank (WBT) sacrificial anode MTO (${nT} tanks x ${Math.round(areaPerTank)} m2 stiffened steel, ${(fBal*100).toFixed(0)}% ballast ratio, ${yr} yr): ${m.sku} (${m.mount}) x ${nTotal} pcs (${nPerTank} pcs/tank, Total shipment gross weight: ${totGross.toFixed(1)} kg in ${crates} fumigation-free plywood crates <=1,500 kg). Delivery: ${port}.`;
+      document.getElementById("wbCtaTxt").textContent = msg;
+      const wa = `https://wa.me/8615978781890?text=${encodeURIComponent(msg)}`;
+      document.getElementById("wbWaBtn").href = wa;
+      document.getElementById("waTopBtn").href = wa;
+      document.getElementById("wbSpecBtn").href = m.url;
+      document.getElementById("wbMailBtn").href = `mailto:sales@cathprocp.com?subject=${encodeURIComponent('Ship Water Ballast Tank Anode MTO RFQ - ' + m.sku)}&body=${encodeURIComponent(msg)}`;
+
+      lastWb = { m, nT, areaPerTank, nPerTank, nTotal, totGross, crates, port };
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById("wbSku").value = p.sku;
+        document.getElementById("wbTanks").value = p.tanks;
+        document.getElementById("wbL").value = p.L;
+        document.getElementById("wbB").value = p.B;
+        document.getElementById("wbD").value = p.D;
+        document.getElementById("wbMult").value = p.mult;
+        document.getElementById("wbHdrop").value = p.hDrop;
+        document.getElementById("wbHaz").value = p.haz;
+        document.getElementById("wbRatio").value = p.ratio;
+        document.getElementById("wbFc").value = p.fc;
+        document.getElementById("wbLife").value = p.life;
+        recalcWb();
+      });
+    });
+
+    document.getElementById("wbtForm").addEventListener("input", recalcWb);
+    document.getElementById("wbtForm").addEventListener("change", recalcWb);
+    document.getElementById("wbCsvBtn").addEventListener("click", () => {
+      if (!lastWb) return;
+      const csv = [
+        "SKU,Mounting,Tanks,Stiffened_Area_m2_Per_Tank,Anodes_Per_Tank,Total_Anodes_pcs,Unit_Gross_kg,Total_Gross_kg,Crates,Delivery",
+        `${lastWb.m.sku},"${lastWb.m.mount}",${lastWb.nT},${Math.round(lastWb.areaPerTank)},${lastWb.nPerTank},${lastWb.nTotal},${lastWb.m.gross_kg},${lastWb.totGross.toFixed(1)},${lastWb.crates},"${lastWb.port}"`
+      ].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CathPro_Ballast_Tank_WBT_MTO_${lastWb.m.sku}.csv`;
+      a.click();
+    });
+
+    recalcWb();
+  </script>
+</body>
+</html>

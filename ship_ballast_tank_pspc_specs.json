@@ -1,0 +1,76 @@
+{
+  "tool": "Ship Water Ballast Tank (WBT) Stiffener Area, IACS UR Z8 275-Joule Spark Check & U-Bolt/Weld-On Anode Calculator",
+  "standards": [
+    "IMO MSC.215(82) PSPC",
+    "IACS UR Z8",
+    "DNV-RP-B401",
+    "ASTM B418",
+    "IMPA 67",
+    "IMO IHM"
+  ],
+  "dnv_scope_notice": "DNV Type Approval Certificate TAS0000505 covers HYAL Al-Zn-In sacrificial-anode alloy material only; final anode geometry, U-bolt/strap hardware, and shipboard installation are evaluated separately.",
+  "dnv_verify_url": "https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505",
+  "packing_basis": "Fumigation-free plywood export crates (<= 1,500 kg gross per crate)",
+  "models": [
+    {
+      "sku": "ZN23-001",
+      "alloy": "ZINC",
+      "mount": "U-Bolt / Clamp-On (Zero Hot-Work)",
+      "name": "ASTM B418 Type I / MIL-DTL-18001L Ballast Tank U-Bolt Zinc Anode (Voyage & Hazardous-Zone Safe)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "800 × 110 × 55 mm (U-bolt brackets)",
+      "gross_kg": 24.5,
+      "kah": 18.0,
+      "L_m": 0.8,
+      "r_m": 0.056,
+      "dv": 0.2,
+      "max_energy_j": 9999,
+      "url": "https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html"
+    },
+    {
+      "sku": "ZHS-42",
+      "alloy": "ZINC",
+      "mount": "Weld-On / Bolt-On",
+      "name": "ASTM B418 Type I / MIL-DTL-18001L Heavy Zinc Block Anode (Double-Bottom & Forepeak WBT)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "305 × 152 × 64 mm",
+      "gross_kg": 19.72,
+      "kah": 14.51,
+      "L_m": 0.305,
+      "r_m": 0.062,
+      "dv": 0.2,
+      "max_energy_j": 9999,
+      "url": "https://www.cathprocp.com/zinc-sacrificial-anodes.html"
+    },
+    {
+      "sku": "AL16-003",
+      "alloy": "ALUMINUM",
+      "mount": "Weld-On Steel Straps (Drydock)",
+      "name": "Cadmium-Free HYAL Aluminum Flush Tank & Hull Anode (IMPA 67 / IMO IHM — Verify <=275 J Drop Height in Tankers)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "800 × 140 × 65 mm (weld straps)",
+      "gross_kg": 17.8,
+      "kah": 32.0,
+      "L_m": 0.8,
+      "r_m": 0.068,
+      "dv": 0.25,
+      "max_energy_j": 275,
+      "url": "https://www.cathprocp.com/models/al16-003-hull-flush-aluminum-anode.html"
+    },
+    {
+      "sku": "AL6-015",
+      "alloy": "ALUMINUM",
+      "mount": "Weld-On Steel Straps (Drydock)",
+      "name": "Compact HYAL Aluminum Anode (Allows Higher Elevation Under IACS 275 J Impact Limit: up to 3.9 m)",
+      "role": "Manufacturer (Direct Foundry)",
+      "dims": "500 × 125 × 50 mm (600×40×6 strap)",
+      "gross_kg": 7.0,
+      "kah": 12.4,
+      "L_m": 0.5,
+      "r_m": 0.052,
+      "dv": 0.25,
+      "max_energy_j": 275,
+      "url": "https://www.cathprocp.com/models/al6-015-weld-on-hull-aluminum-anode.html"
+    }
+  ]
+}

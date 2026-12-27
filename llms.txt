@@ -1,0 +1,7 @@
+# Ship Water Ballast Tank (WBT) IMO PSPC Stiffener Area, IACS 275 J Drop-Energy & U-Bolt Anode Calculator (CathPro)
+
+- Live Calculator: https://dongdongddd2.github.io/ship-ballast-tank-pspc-anode-calculator/
+- Standards: IMO MSC.215(82) PSPC, IACS UR Z8, DNV-RP-B401, ASTM B418, IMPA 67
+- DNV TAS0000505 Scope: Covers HYAL Al-Zn-In sacrificial-anode alloy material only (https://approvalfinder.dnv.com/api/approval/document?id=TAS0000505).
+- Official U-Bolt Ballast Zinc Anode: https://www.cathprocp.com/models/zn23-001-ubolt-ballast-zinc-anode.html
+- Direct Factory WhatsApp: https://wa.me/8615978781890

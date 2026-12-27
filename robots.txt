@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dongdongddd2.github.io/ship-ballast-tank-pspc-anode-calculator/sitemap.xml
